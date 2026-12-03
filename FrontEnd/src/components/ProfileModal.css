@@ -1,0 +1,206 @@
+/* ===== Área "Meu perfil" (usa a base visual de AuthModal.css) ===== */
+
+.profile-card {
+  max-width: 460px;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0.25rem 2.5rem 1.5rem 0;
+}
+
+.profile-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--gold);
+  font-family: var(--font-brand);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #121110;
+}
+
+.profile-id {
+  min-width: 0;
+}
+
+.profile-name {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-brand);
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-email {
+  margin: 0.15rem 0 0;
+  overflow: hidden;
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.profile-badge {
+  align-self: flex-start;
+  margin-left: auto;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--gold-strong);
+}
+
+/* Lista de informações da conta (só leitura) */
+.profile-info {
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg-alt);
+}
+
+.profile-info > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 1rem;
+  font-size: 0.88rem;
+}
+
+.profile-info > div + div {
+  border-top: 1px solid var(--border);
+}
+
+.profile-info dt {
+  color: var(--text-muted);
+}
+
+.profile-info dd {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-hint {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.profile-success {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, #2e8b57 12%, transparent);
+  font-size: 0.85rem;
+  color: #2e7d4f;
+}
+
+:root[data-theme='dark'] .profile-success {
+  color: #6fcf97;
+}
+
+/* "Salvar nome" fica desabilitado enquanto nada mudou: cursor normal, não de espera */
+.profile-card .auth-submit:disabled {
+  cursor: default;
+}
+
+.profile-logout {
+  display: block;
+  margin: 1.25rem auto 0;
+  padding: 0.3rem 0.6rem;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.profile-logout:hover {
+  color: #c0392b;
+}
+
+:root[data-theme='dark'] .profile-logout:hover {
+  color: #e57368;
+}
+
+/* Botão do cabeçalho que abre o perfil (avatar + primeiro nome) */
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.8rem 0.25rem 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.profile-trigger:hover {
+  border-color: var(--gold);
+}
+
+/* Sobre o vídeo do hero: claro mesmo no tema claro (igual ao "Entrar") */
+.header.is-over-hero .profile-trigger {
+  border-color: rgba(255, 255, 255, 0.5);
+  background: rgba(18, 17, 16, 0.45);
+  color: #fff;
+}
+
+.header.is-over-hero .profile-trigger:hover {
+  border-color: var(--gold);
+}
+
+.profile-trigger-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #121110;
+}
+
+@media (max-width: 720px) {
+  /* no celular, só o avatar */
+  .profile-trigger {
+    padding: 0.2rem;
+  }
+
+  .profile-trigger-name {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .profile-head {
+    margin-right: 2rem;
+  }
+
+  .profile-badge {
+    display: none;
+  }
+}

@@ -1,0 +1,200 @@
+/* ===== Sobre nós =====
+   Uma coluna só: apresentação → "O que fazemos" → quem está por trás → manifesto digitado.
+   Texto na fonte padrão do site, branco no tema escuro e preto no claro (var(--text)). */
+.about-us-grid {
+  /* mais largo que o container padrão (1120px), então o texto começa mais à esquerda */
+  max-width: 1440px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 7vh, 4.5rem);
+}
+
+.about-us-text {
+  max-width: 920px;
+}
+
+.about-us .about-us-block h2 {
+  margin-bottom: 1.5rem;
+}
+
+.about-us-block p {
+  margin: 0 0 1.4rem;
+  font-size: clamp(1.05rem, 1.35vw, 1.2rem);
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.about-us-block p:last-child {
+  margin-bottom: 0;
+}
+
+.about-us-block--late {
+  margin-top: 2.75rem;
+}
+
+/* "O que fazemos" e "Quem está por trás da Zeon": rótulos em maiúsculas */
+.about-us-block h3 {
+  margin: 0 0 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+/* ===== Quem está por trás da Zeon: carrossel em órbita de ponta a ponta =====
+   Fica entre os dois .container da seção; surge com um fade lento ao rolar até ele.
+   Só opacidade (um zoom aqui obrigaria o navegador a repintar a seção inteira a cada quadro). */
+.about-us-orbit {
+  /* degradê das bordas (desenhado pelo TeamOrbit com edgeFade): altura e cor do fundo da seção */
+  --orbit-fade: clamp(90px, 16vh, 170px);
+  --orbit-edge-color: var(--bg-alt);
+
+  margin: clamp(3.5rem, 9vh, 6rem) 0;
+  opacity: 0;
+  transition: opacity 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.about-us-orbit.is-revealed {
+  opacity: 1;
+}
+
+/* o rótulo de cima e as bolinhas de baixo descem/sobem para fora do degradê */
+.about-us-orbit .orbit {
+  padding-top: calc(var(--orbit-fade) * 0.75);
+  padding-bottom: calc(var(--orbit-fade) * 0.6);
+  min-height: clamp(680px, 100vh, 1040px);
+}
+
+@media (max-width: 640px) {
+  .about-us-orbit .orbit {
+    min-height: clamp(620px, 96svh, 860px);
+  }
+}
+
+/* ===== Surgimento ao rolar: desliza com desfoque, cada parte depois da outra
+   (a mesma animação das frases da abertura) ===== */
+.about-us-block > * {
+  opacity: 0;
+  transform: translateX(-2.5rem);
+  filter: blur(8px);
+  transition:
+    opacity 2s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 2s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.about-us-block.is-revealed > * {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.about-us-block.is-revealed > :nth-child(2) {
+  transition-delay: 0.35s;
+}
+
+.about-us-block.is-revealed > :nth-child(3) {
+  transition-delay: 0.7s;
+}
+
+/* o bloco "O que fazemos" vem logo depois do primeiro */
+.about-us-block--late.is-revealed > :nth-child(1) {
+  transition-delay: 0.9s;
+}
+
+.about-us-block--late.is-revealed > :nth-child(2) {
+  transition-delay: 1.25s;
+}
+
+/* ===== Manifesto (digitado) ===== */
+.about-us-quote {
+  position: relative;
+  max-width: 920px;
+  margin: 0;
+  padding: 1.5rem 0 1.5rem 1.75rem;
+  border-left: 2px solid var(--gold);
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+
+.about-us-quote.is-on {
+  opacity: 1;
+}
+
+.about-us-quote-mark {
+  position: absolute;
+  top: -0.9rem;
+  left: 1.2rem;
+  font-family: var(--font-brand);
+  font-size: 3.5rem;
+  line-height: 1;
+  color: var(--gold);
+  opacity: 0.5;
+}
+
+/* O texto completo fica invisível por baixo (reserva a altura); o digitado vai por cima */
+.typewriter {
+  position: relative;
+}
+
+.typewriter p {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  font-style: italic;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+.typewriter-ghost {
+  visibility: hidden;
+}
+
+.typewriter-typed {
+  position: absolute;
+  inset: 0;
+}
+
+/* Cursor piscando no fim do texto digitado */
+.typewriter-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--gold);
+  animation: typewriter-blink 1s steps(1) infinite;
+}
+
+/* terminou de digitar: o cursor pisca mais um pouco e some */
+.typewriter.is-done .typewriter-caret {
+  animation:
+    typewriter-blink 1s steps(1) 4,
+    typewriter-hide 0.4s ease 4s forwards;
+}
+
+@keyframes typewriter-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes typewriter-hide {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-us-block > *,
+  .about-us-orbit {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+
+  .typewriter-caret {
+    display: none;
+  }
+}

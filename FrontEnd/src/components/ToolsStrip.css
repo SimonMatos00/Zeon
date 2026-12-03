@@ -1,0 +1,28 @@
+/* ===== Ferramentas que usamos (texto embaixo da vitrine de uma categoria) ===== */
+.tools {
+  margin-top: clamp(2.5rem, 6vh, 4rem);
+  text-align: center;
+}
+
+.tools-label {
+  margin: 0 0 1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tools-text {
+  max-width: 720px;
+  margin: 0 auto;
+  font-size: 1.02rem;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+
+/* nomes das ferramentas em destaque */
+.tools-text strong {
+  font-weight: 600;
+  color: var(--text);
+}

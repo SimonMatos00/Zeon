@@ -1,0 +1,314 @@
+/* ===== Grade com todos os trabalhos de design ===== */
+.gallery {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  animation: gallery-fade 0.3s ease-out;
+}
+
+.gallery-inner {
+  padding-top: clamp(1.5rem, 5vh, 3.5rem);
+  padding-bottom: 4rem;
+}
+
+.gallery-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding: 1rem 0;
+  background: var(--bg);
+}
+
+.gallery-title {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 500;
+}
+
+.gallery-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.25s;
+}
+
+.gallery-close:hover {
+  border-color: var(--gold);
+  transform: rotate(90deg);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.75rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Os itens sobem um depois do outro */
+.gallery-grid li {
+  animation: gallery-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(0.1s + var(--i) * 0.06s);
+}
+
+.gallery-item {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gallery-art {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.gallery-art .design-art {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.gallery-item:hover .gallery-art .design-art {
+  transform: scale(1.06);
+}
+
+.gallery-item:focus-visible .gallery-art {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.gallery-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 0.25rem 0;
+}
+
+.gallery-number {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-strong);
+}
+
+.gallery-name {
+  font-family: var(--font-brand);
+  font-size: 1.25rem;
+}
+
+.gallery-item:hover .gallery-name {
+  color: var(--gold-strong);
+}
+
+/* Voltando de um trabalho: a grade já aparece pronta */
+.gallery-grid.is-back li {
+  animation: none;
+}
+
+/* ===== Página de um trabalho ===== */
+.project-view {
+  animation: gallery-rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.project-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, gap 0.25s;
+}
+
+.project-back:hover {
+  gap: 0.9rem;
+  border-color: var(--gold);
+  color: var(--gold-strong);
+}
+
+/* Imagem grande, ocupando a largura toda (até 80% da altura da tela) */
+.project-view-art {
+  aspect-ratio: 16 / 9;
+  max-height: 80vh;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+/* Título à esquerda, texto e ficha técnica à direita */
+.project-view-body {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 2rem 4rem;
+  padding: 3rem 0;
+}
+
+.project-view-title {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 500;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.project-view-text {
+  margin: 0 0 2rem;
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+
+.project-view-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1.25rem 2rem;
+  margin: 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.project-view-facts dt {
+  margin-bottom: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-strong);
+}
+
+.project-view-facts dd {
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Anterior | Próximo */
+.project-view-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--border);
+}
+
+.project-view-nav button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.75rem 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.project-view-nav button.is-next {
+  align-items: flex-end;
+  text-align: right;
+  border-left: 1px solid var(--border);
+}
+
+.project-view-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.project-view-nav-name {
+  font-family: var(--font-brand);
+  font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+  transition: color 0.2s;
+}
+
+.project-view-nav button:hover .project-view-nav-name {
+  color: var(--gold-strong);
+}
+
+@media (max-width: 720px) {
+  /* cabeçalho fixo mais baixo, para sobrar tela para o trabalho */
+  .gallery-head {
+    margin-bottom: 1rem;
+    padding: 0.75rem 0;
+  }
+
+  .gallery-head .eyebrow {
+    margin-bottom: 0.25rem;
+  }
+
+  .gallery-title {
+    font-size: 1.4rem;
+  }
+
+  .project-view-art {
+    aspect-ratio: 4 / 3;
+    border-radius: 14px;
+  }
+
+  .project-view-body {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 2rem 0;
+  }
+
+  .project-view-nav button.is-next {
+    padding-left: 1rem;
+  }
+}
+
+@keyframes gallery-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes gallery-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery,
+  .gallery-grid li,
+  .project-view {
+    animation: none;
+  }
+}

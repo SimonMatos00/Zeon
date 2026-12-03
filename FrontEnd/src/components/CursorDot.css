@@ -1,0 +1,27 @@
+/* ===== Bolinha que segue o mouse (site inteiro) =====
+   Presa à tela (fixed) e movida por transform a partir do canto; o JS põe a posição do mouse.
+   Fica por cima de tudo (inclusive das janelas de detalhes), sem bloquear cliques nem seleção. */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 18px rgba(192, 160, 96, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.3s ease,
+    scale 0.3s ease;
+  will-change: transform;
+}
+
+.cursor-dot.is-on {
+  opacity: 1;
+  scale: 1;
+}

@@ -1,0 +1,36 @@
+/* Imagem sem corte: inteira por cima, ela mesma desfocada preenchendo as sobras do quadro */
+.fit-img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0b0b;
+}
+
+.fit-img > .fit-img-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.6;
+}
+
+/* vence regras como ".webp-shot img { object-fit: cover }" dos lugares onde é usada */
+.fit-img > img.fit-img-main {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+/* Vídeos nas telas de detalhe (trabalho aberto): inteiros também, com faixas escuras se preciso */
+.project-view-art video.design-art,
+.design-preview video,
+.webp-shot video,
+.video-player video {
+  object-fit: contain;
+  background: #0b0b0b;
+}

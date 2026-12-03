@@ -1,0 +1,420 @@
+/* ===== Carrossel em órbita (Quem está por trás da Zeon) =====
+   A foto do integrante ocupa o fundo; embaixo ficam o nome e as bolinhas para escolher,
+   pequenas como ícones de app. Sempre escuro, nos dois temas do site.
+   Desempenho: tudo que anima é só transform/opacity (sem filtros, blur ou mix-blend). */
+.orbit {
+  --orbit-text: #f3efe6;
+  --orbit-muted: rgba(243, 239, 230, 0.66);
+  --orbit-serif: 'Cormorant Garamond', 'Cinzel', Georgia, serif;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  min-height: clamp(600px, 92vh, 900px);
+  padding: clamp(1.5rem, 4vh, 2.5rem) clamp(1.25rem, 4vw, 3rem) clamp(1rem, 3vh, 1.75rem);
+  background: #050505;
+  color: var(--orbit-text);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ----- Fundo ----- */
+.orbit-bg,
+.orbit-bg-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.orbit-bg {
+  z-index: -1;
+}
+
+.orbit-bg-layer {
+  /* escondida de verdade até o GSAP mostrar (visibility: a camada nem é pintada) */
+  opacity: 0;
+  visibility: hidden;
+  will-change: opacity, transform;
+  backface-visibility: hidden;
+  background: #070707;
+}
+
+/* Foto própria de fundo: cobre a seção inteira */
+.orbit-bg-cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+/* Só o retrato: fundo desfocado nas cores da foto (canvas minúsculo esticado, escurecido)... */
+.orbit-bg-blur {
+  opacity: 0.55;
+}
+
+/* ...e o retrato na frente, da altura da seção, centralizado. Laterais e base se dissolvem
+   no fundo, então não há borda dura nem a foto cortada pela largura da tela. */
+.orbit-bg-portrait {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  translate: -50% 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: cover;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%),
+    linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%),
+    linear-gradient(to bottom, #000 55%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* Degradês desenhados num canvas pequeno e esticados (ver Paint no JSX): pintura quase grátis */
+.orbit-paint {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* sombra fixa por cima das fotos */
+.orbit-bg-shade {
+  z-index: 3;
+}
+
+/* bordas que se dissolvem no fundo da página (opcional: prop edgeFade) */
+.orbit-edge {
+  z-index: 4;
+  height: var(--orbit-fade, 140px);
+}
+
+.orbit-edge--top {
+  bottom: auto;
+}
+
+.orbit-edge--bottom {
+  top: auto;
+  transform: scaleY(-1);
+}
+
+/* ----- Rótulo no topo ----- */
+.orbit-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.orbit-label {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--orbit-muted);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* ----- Nome e descrição ----- */
+.orbit-info {
+  grid-row: 3;
+  text-align: center;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.orbit-role {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold, #c0a060);
+}
+
+.orbit-name {
+  margin: 0;
+  font-family: var(--orbit-serif);
+  font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--orbit-text);
+}
+
+/* máscara: as letras sobem de dentro dela */
+.orbit-name-first,
+.orbit-name-last {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.04em 0.02em 0.12em;
+  vertical-align: bottom;
+}
+
+.orbit-name-last {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.orbit-char {
+  display: inline-block;
+}
+
+.orbit-desc {
+  margin: 0.7rem auto 0;
+  max-width: 30rem;
+  font-size: clamp(0.92rem, 1.1vw, 1.02rem);
+  line-height: 1.65;
+  color: var(--orbit-muted);
+}
+
+/* ----- Textos das laterais ----- */
+.orbit-sides {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
+  width: min(100% - 3rem, 1240px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.orbit-side {
+  max-width: clamp(11rem, 20vw, 17rem);
+  margin: 0;
+  font-size: clamp(0.92rem, 1.05vw, 1.02rem);
+  line-height: 1.7;
+  white-space: pre-line; /* uma quebra de linha no texto vira quebra na tela */
+  color: var(--orbit-muted);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.7);
+}
+
+.orbit-side:empty {
+  visibility: hidden;
+}
+
+.orbit-side--left {
+  /* desencontrados: o da esquerda um pouco abaixo do meio, o da direita um pouco acima
+     (top, e não transform, porque o GSAP anima o transform na troca de pessoa) */
+  position: relative;
+  top: clamp(2rem, 7vh, 4rem);
+  padding-left: 1rem;
+  border-left: 1px solid var(--gold, #c0a060);
+  text-align: left;
+}
+
+.orbit-side--right {
+  position: relative;
+  top: calc(clamp(2rem, 7vh, 4rem) * -1);
+  padding-right: 1rem;
+  border-right: 1px solid var(--gold, #c0a060);
+  text-align: right;
+}
+
+/* ----- Seletores (bolinhas) ----- */
+.orbit-stage {
+  --orbit-size: 88px;
+
+  grid-row: 4;
+  position: relative;
+  height: calc(var(--orbit-size) + 64px);
+  margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
+}
+
+.orbit-track {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--orbit-size) / 2 + 12px);
+  width: 0;
+  height: 0;
+}
+
+.orbit-item {
+  position: absolute;
+  left: calc(var(--orbit-size) / -2);
+  top: calc(var(--orbit-size) / -2);
+  width: var(--orbit-size);
+  height: var(--orbit-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  cursor: pointer;
+  background: #111;
+  /* borda discreta + sombra curta (sombras grandes custam caro ao mover) */
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 8px 20px rgba(0, 0, 0, 0.45);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.orbit-item.is-active {
+  cursor: default;
+}
+
+.orbit-item img,
+.orbit-initials {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* véu escuro dos retratos de fora do centro (a opacidade vem do JS) */
+.orbit-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .orbit-item:not(.is-active):hover img,
+  .orbit-item:not(.is-active):hover .orbit-initials {
+    transform: scale(1.08);
+  }
+}
+
+.orbit-item:active:not(.is-active) img,
+.orbit-item:active:not(.is-active) .orbit-initials {
+  transform: scale(0.94);
+}
+
+.orbit-item:focus-visible {
+  outline: 2px solid var(--gold, #c0a060);
+  outline-offset: 4px;
+}
+
+/* Sem foto: iniciais em serifa sobre a cor da pessoa */
+.orbit-initials {
+  display: grid;
+  place-items: center;
+  font-family: var(--orbit-serif);
+  font-size: calc(var(--orbit-size) * 0.32);
+  letter-spacing: 0.04em;
+  color: rgba(243, 239, 230, 0.92);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--tint) 70%, #fff 20%), var(--tint) 55%, #0b0b0b);
+}
+
+/* Anel em volta da bolinha central (fica parado; a bolinha gira para dentro dele) */
+.orbit-ring {
+  --ring: calc(var(--orbit-size) + 14px);
+
+  position: absolute;
+  left: calc(var(--ring) / -2);
+  top: calc(var(--ring) / -2);
+  width: var(--ring);
+  height: var(--ring);
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.orbit-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.orbit-ring circle {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.orbit-ring-base {
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1;
+}
+
+.orbit-ring-arc {
+  stroke: var(--gold, #c0a060);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 26 74;
+  transform: rotate(-115deg);
+  transform-origin: 50% 50%;
+}
+
+/* Troca automática: o arco dourado se enche em volta da bolinha ativa até a próxima pessoa */
+.orbit-ring-progress {
+  stroke: var(--gold, #c0a060);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  animation-name: orbit-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes orbit-progress {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ----- Celular ----- */
+@media (max-width: 640px) {
+  .orbit {
+    min-height: clamp(560px, 88svh, 760px);
+  }
+
+  .orbit-desc {
+    font-size: 0.9rem;
+  }
+
+  /* no celular os textos laterais descem para baixo do nome, lado a lado */
+  .orbit-sides {
+    position: static;
+    translate: none;
+    width: auto;
+    grid-row: 4;
+    padding: 0;
+    margin-top: 1.5rem;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .orbit-stage {
+    grid-row: 5;
+  }
+
+  .orbit-side {
+    max-width: none;
+    flex: 1;
+    font-size: 0.85rem;
+  }
+
+  .orbit-side--left,
+  .orbit-side--right {
+    top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit-item img,
+  .orbit-initials {
+    transition: none;
+  }
+}

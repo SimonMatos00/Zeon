@@ -1,0 +1,33 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: zeon-api
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 52MB
+
+zeon:
+  uploads:
+    dir: ${ZEON_UPLOADS_DIR:./uploads}
+    public-base-url: ${ZEON_PUBLIC_BASE_URL:http://localhost:8080/media}
+  jwt:
+    # Em produção, defina ZEON_JWT_SECRET com pelo menos 32 caracteres aleatórios.
+    secret: ${ZEON_JWT_SECRET:troque-este-segredo-de-desenvolvimento-por-um-valor-forte}
+    expiration-hours: 24
+  bootstrap-admin:
+    # DONO do site: ao subir, esta conta vira ADMIN e dona (só ela libera quem pode promover admins).
+    # Se a conta já existe, basta o e-mail. Se não existe, ela é criada com a senha abaixo.
+    # (ZEON_OWNER_*, e não ZEON_ADMIN_*: variáveis antigas que sobraram num terminal não trocam o dono)
+    email: ${ZEON_OWNER_EMAIL:}
+    password: ${ZEON_OWNER_PASSWORD:}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#121110" />
+    <meta name="description" content="Zeon — agência de design e desenvolvimento. Conheça nosso portfólio." />
+    <title>Zeon | Portfólio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Aplica o tema antes do React carregar, evitando "piscar" o tema errado.
+      // Padrão: escuro. O claro só é usado se o visitante escolheu no botão.
+      (function () {
+        try {
+          var html = document.documentElement;
+          // Painel de ADM (/admin): sem intro, só o tema
+          var admin = /^\/admin\/?$/.test(location.pathname);
+          var light = localStorage.getItem('zeon_tema') === 'light';
+          html.setAttribute('data-theme', light ? 'light' : 'dark');
+          // Visitante que vai ver a intro: fundo preto já no primeiro frame (sem "flash" branco)
+          if (!admin && !sessionStorage.getItem('zeon_intro_played') && !localStorage.getItem('zeon_token')) {
+            html.setAttribute('data-intro', 'visitor');
+          }
+          // Começa a baixar já a fonte da intro (Cinzel fina), sem esperar o React
+          if (!sessionStorage.getItem('zeon_intro_played') && document.fonts) {
+            document.fonts.load('400 1em Cinzel');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

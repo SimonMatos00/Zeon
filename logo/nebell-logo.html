@@ -1,0 +1,131 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>NEBELL logo</title>
+<style>html,body{margin:0;background:#06030d;overflow:hidden}canvas{display:block}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'cover';           // cover | square | icon
+const W = +(q.get('w') || (mode==='cover'?1920:1080));
+const H = +(q.get('h') || (mode==='cover'?1080:1080));
+const c = document.getElementById('c'); c.width=W; c.height=H;
+const g = c.getContext('2d');
+
+// seeded random so every render is identical
+let seed = 1007; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+
+// ---- layout ----
+const L = {
+  cover:  {ox:W/2, oy:H*0.40, r:H*0.245, ty:H*0.80, ts:H*0.105, sy:H*0.875, ss:H*0.026},
+  square: {ox:W/2, oy:H*0.40, r:W*0.27,  ty:H*0.815,ts:W*0.088, sy:H*0.885, ss:W*0.025},
+  icon:   {ox:W/2, oy:H/2,    r:W*0.30,  ty:0, ts:0, sy:0, ss:0},
+}[mode];
+
+// ---- background ----
+g.fillStyle = '#06030d'; g.fillRect(0,0,W,H);
+function glow(x,y,r,col){ const gr=g.createRadialGradient(x,y,0,x,y,r); gr.addColorStop(0,col); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H); }
+glow(L.ox, L.oy, L.r*2.6, 'rgba(110,45,220,0.28)');
+glow(L.ox+L.r*0.5, L.oy+L.r*0.3, L.r*1.6, 'rgba(255,60,160,0.10)');
+glow(L.ox-L.r*0.6, L.oy-L.r*0.4, L.r*1.6, 'rgba(70,110,255,0.10)');
+// vignette
+const vg = g.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.75);
+vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.65)'); g.fillStyle=vg; g.fillRect(0,0,W,H);
+// stars
+for(let i=0;i<(mode==='icon'?120:420);i++){
+  const x=rnd()*W, y=rnd()*H, s=rnd()*1.4+0.3, a=rnd()*0.55+0.1;
+  g.fillStyle=`rgba(${200+rnd()*55|0},${180+rnd()*60|0},255,${a})`; g.fillRect(x,y,s,s);
+}
+
+// ---- particle globe ----
+const pts=[];
+const tiltX = -0.38, rotY = 0.55;
+function push(theta, phi, jitter){
+  // theta: polar angle, phi: azimuth on a unit sphere
+  let x=Math.sin(theta)*Math.cos(phi), y=Math.cos(theta), z=Math.sin(theta)*Math.sin(phi);
+  const j=()=> (rnd()-0.5)*jitter; x+=j(); y+=j(); z+=j();
+  // rotate Y then X
+  let x1= x*Math.cos(rotY)+z*Math.sin(rotY), z1=-x*Math.sin(rotY)+z*Math.cos(rotY);
+  let y2= y*Math.cos(tiltX)-z1*Math.sin(tiltX), z2= y*Math.sin(tiltX)+z1*Math.cos(tiltX);
+  pts.push([x1,y2,z2]);
+}
+const N=1; // density multiplier
+for(let k=1;k<=7;k++){ const th=k*Math.PI/8; for(let i=0;i<2200*N*Math.sin(th);i++) push(th, rnd()*Math.PI*2, 0.035); } // latitudes
+for(let k=0;k<6;k++){ const ph=k*Math.PI/6; for(let i=0;i<1700*N;i++) push(rnd()*Math.PI, ph+(rnd()<.5?0:Math.PI), 0.035); } // meridians
+for(let i=0;i<7000*N;i++){ const u=rnd()*2-1, ph=rnd()*Math.PI*2; push(Math.acos(u), ph, 0.10); } // haze
+pts.sort((a,b)=>a[2]-b[2]);
+
+function col(p){
+  // gradient: blue (top-left) -> violet -> pink (bottom-right)
+  const t=Math.max(0,Math.min(1,(p[0]*0.6 + p[1]*0.6 + 1)/2));
+  const A=[90,120,255], B=[160,90,255], C=[255,70,170];
+  const m = t<0.5 ? A.map((v,i)=>v+(B[i]-v)*t*2) : B.map((v,i)=>v+(C[i]-v)*(t-0.5)*2);
+  return m.map(v=>v|0);
+}
+function drawGlobe(alphaMul, sizeMul, g=window.g0){
+  g.globalCompositeOperation='lighter';
+  for(const p of pts){
+    const depth=(p[2]+1.1)/2.2;               // 0 back .. 1 front
+    const x=L.ox+p[0]*L.r, y=L.oy-p[1]*L.r;
+    const [r,gg,b]=col(p);
+    const a=(0.10+0.55*depth)*alphaMul;
+    const s=(0.7+1.5*depth)*sizeMul*(L.r/260);
+    g.fillStyle=`rgba(${r},${gg},${b},${a})`;
+    g.fillRect(x-s/2,y-s/2,s,s);
+  }
+  g.globalCompositeOperation='source-over';
+}
+// soft bloom pass then crisp pass
+window.g0 = g;
+const off = document.createElement('canvas'); off.width=W; off.height=H;
+drawGlobe(0.35, 3.2, off.getContext('2d'));
+g.globalCompositeOperation='lighter'; g.filter='blur(10px)'; g.drawImage(off,0,0); g.filter='none'; g.globalCompositeOperation='source-over';
+drawGlobe(1, 1, g);
+// bright core highlight
+g.globalCompositeOperation='lighter';
+glow(L.ox-L.r*0.25, L.oy-L.r*0.3, L.r*0.9, 'rgba(255,220,255,0.07)');
+// orbit ring
+g.save(); g.translate(L.ox,L.oy); g.rotate(-0.22);
+for(const [w,a,blur] of [[6,0.25,8],[1.6,0.85,0]]){
+  g.filter = blur?`blur(${blur}px)`:'none';
+  const rg=g.createLinearGradient(-L.r*1.5,0,L.r*1.5,0);
+  rg.addColorStop(0,`rgba(90,120,255,${a*0.2})`); rg.addColorStop(0.45,`rgba(190,120,255,${a})`); rg.addColorStop(1,`rgba(255,80,170,${a*0.3})`);
+  g.strokeStyle=rg; g.lineWidth=w*(L.r/260);
+  g.beginPath(); g.ellipse(0,0,L.r*1.42,L.r*0.30,0,Math.PI*1.02,Math.PI*1.98+Math.PI,false); g.stroke();
+}
+g.filter='none'; g.restore();
+g.globalCompositeOperation='source-over';
+
+// ---- wordmark ----
+if(mode!=='icon'){
+  const font='Bahnschrift, "Segoe UI", sans-serif';
+  g.textAlign='center'; g.textBaseline='alphabetic';
+  g.font=`600 ${L.ts}px ${font}`;
+  g.letterSpacing = (L.ts*0.32)+'px';
+  const text='N.E.B.E.L.L.';
+  const tw=g.measureText(text).width;
+  const tx=L.ox + L.ts*0.16; // compensate trailing letter-spacing
+  const tg=g.createLinearGradient(tx-tw/2,0,tx+tw/2,0);
+  tg.addColorStop(0,'#7f8cff'); tg.addColorStop(0.45,'#b07cff'); tg.addColorStop(1,'#ff5fb4');
+  // glow
+  g.save(); g.filter=`blur(${L.ts*0.18}px)`; g.globalAlpha=0.75; g.fillStyle=tg; g.fillText(text,tx,L.ty); g.restore();
+  g.fillStyle=tg; g.fillText(text,tx,L.ty);
+  // thin highlight
+  g.save(); g.globalAlpha=0.35; g.fillStyle='#ffffff'; g.globalCompositeOperation='overlay'; g.fillText(text,tx,L.ty); g.restore();
+
+  // tagline with separator lines
+  g.font=`400 ${L.ss}px ${font}`; g.letterSpacing=(L.ss*0.55)+'px';
+  const tag='SUA I.A. LOCAL';
+  const sw=g.measureText(tag).width, sx=L.ox+L.ss*0.27;
+  g.fillStyle='rgba(205,190,245,0.9)'; g.fillText(tag,sx,L.sy);
+  const ly=L.sy-L.ss*0.35, gap=L.ss*1.4, len=L.ss*5;
+  for(const dir of [-1,1]){
+    const x0=L.ox+dir*(sw/2+gap), x1=x0+dir*len;
+    const lg=g.createLinearGradient(x0,0,x1,0); lg.addColorStop(0,'rgba(176,124,255,0.8)'); lg.addColorStop(1,'rgba(176,124,255,0)');
+    g.strokeStyle=lg; g.lineWidth=Math.max(1,L.ss*0.07); g.beginPath(); g.moveTo(x0,ly); g.lineTo(x1,ly); g.stroke();
+  }
+  // status dot
+  g.font=`400 ${L.ss*0.72}px ${font}`; g.letterSpacing=(L.ss*0.4)+'px';
+  const st='●  RODANDO NO SEU PC';
+  g.fillStyle='rgba(255,95,180,0.85)'; g.fillText(st, L.ox+L.ss*0.2, L.sy+L.ss*1.9);
+}
+document.title='done';
+</script></body></html>

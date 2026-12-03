@@ -1,0 +1,279 @@
+/* ===== Cena de entrada: o vídeo do setup =====
+   Fica por cima do site, cobrindo a tela, até o zoom "sugar" a pessoa para dentro do site.
+   O corte e a saída são controlados em EntryScene.jsx. */
+
+.entry {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  background: #000;
+}
+
+.entry-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* cobre a tela toda; o zoom do vídeo é para o centro, então o corte fica centralizado */
+  object-fit: cover;
+  will-change: transform;
+}
+
+/* Sombra suave no alto e embaixo: as frases ficam legíveis sobre o fundo claro do vídeo.
+   Some quando a pessoa rola (o vídeo toca limpo). */
+.entry::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0, 0, 0, 0.55), transparent 30%, transparent 65%, rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.entry.is-entering::after {
+  opacity: 0;
+}
+
+/* frases e dica por cima da sombra */
+.entry-taglines,
+.entry-hint {
+  z-index: 1;
+}
+
+/* ===== Frases sobre o vídeo =====
+   Composição em diagonal, sobre o fundo:
+   esquerda no alto (parede), direita embaixo (mesa). */
+.entry-taglines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+.entry-tagline {
+  position: absolute;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  font-family: var(--font-brand);
+  font-weight: 400;
+  font-size: clamp(1.1rem, 2.25vw, 2.1rem);
+  line-height: 1.25;
+  letter-spacing: 0.14em;
+  color: #fff;
+  /* quando quebra em duas linhas, divide por igual (evita uma palavra sozinha) */
+  text-wrap: balance;
+  /* sombra escura para ler bem sobre as partes mais claras do vídeo */
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+  transition: transform 0.9s cubic-bezier(0.5, 0, 0.75, 0);
+}
+
+.entry-tagline--left {
+  top: 8%;
+  left: clamp(1.25rem, 8vw, 9rem);
+}
+
+.entry-tagline--right {
+  bottom: 15%;
+  right: clamp(1.25rem, 8vw, 9rem);
+  align-items: flex-end;
+  text-align: right;
+}
+
+/* Ao entrar, as frases se afastam para os lados e somem */
+.entry.is-entering .entry-taglines {
+  opacity: 0;
+}
+
+.entry.is-entering .entry-tagline--left {
+  transform: translateX(-8vw);
+}
+
+.entry.is-entering .entry-tagline--right {
+  transform: translateX(8vw);
+}
+
+/* Nome Zeon acima da frase da esquerda: mesmo estilo da marca no site
+   (Cinzel fina, letras bem espaçadas, dourado) */
+.entry-brand {
+  font-size: 1.9em;
+  line-height: 1;
+  letter-spacing: 0.55em;
+  text-transform: uppercase;
+  color: #c0a060;
+}
+
+/* Cada linha surge deslizando de fora para dentro, com desfoque.
+   fill "backwards" (e não "both"): terminada a entrada, o desfoque sai de vez do texto;
+   um filter que fica aplicado obriga o navegador a redesenhar o texto em toda animação. */
+.entry-tagline span {
+  display: block;
+  opacity: 0;
+}
+
+.entry-taglines.is-visible .entry-tagline span {
+  opacity: 1;
+}
+
+.entry-taglines.is-visible .entry-tagline--left span {
+  animation: entry-in-left 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s backwards;
+}
+
+/* a frase da esquerda vem logo depois do nome Zeon */
+.entry-taglines.is-visible .entry-tagline--left span:nth-child(2) {
+  animation-delay: 0.55s;
+}
+
+.entry-taglines.is-visible .entry-tagline--right span {
+  animation: entry-in-right 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.entry-taglines.is-visible .entry-tagline--right span:nth-child(1) {
+  animation-delay: 0.7s;
+}
+
+.entry-taglines.is-visible .entry-tagline--right span:nth-child(2) {
+  animation-delay: 1s;
+}
+
+@keyframes entry-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-2.5rem);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes entry-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* ===== Dica "Role para entrar" =====
+   Ícone de mouse com a rodinha descendo, embaixo e no centro; surge depois das frases. */
+.entry-hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.5rem, 6vh, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: #f3efe6;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 1rem);
+  transition:
+    opacity 0.9s ease 1.5s,
+    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 1.5s;
+}
+
+.entry-hint.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Contorno do mouse com a rodinha (um tracinho dourado que desce e some, em loop) */
+.entry-mouse {
+  position: relative;
+  width: 24px;
+  height: 38px;
+  border: 1.5px solid rgba(192, 160, 96, 0.9);
+  border-radius: 12px;
+  background: rgba(10, 9, 8, 0.45);
+}
+
+.entry-mouse span {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: #c0a060;
+  animation: entry-wheel 1.6s ease-in-out infinite;
+}
+
+@keyframes entry-wheel {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  80%,
+  100% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Ao rolar, a dica sai rápido (sem esperar o atraso de entrada) */
+.entry.is-entering .entry-hint {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+/* Celular em pé: letras maiores e a frase da direita acima da dica */
+@media (max-aspect-ratio: 1/1) {
+  .entry-tagline {
+    font-size: clamp(1.1rem, 5.5vw, 1.55rem);
+  }
+
+  .entry-tagline--left {
+    top: 6%;
+    left: 1.25rem;
+  }
+
+  .entry-tagline--right {
+    bottom: 22%;
+    right: 1.25rem;
+  }
+}
+
+/* Enquanto a cena está na tela, o cabeçalho do site fica escondido */
+.header {
+  transition: opacity 0.6s ease;
+}
+
+.header[inert] {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry-taglines.is-visible .entry-tagline span {
+    animation: none;
+    opacity: 1;
+  }
+
+  .entry-mouse span {
+    animation: none;
+    opacity: 1;
+  }
+}

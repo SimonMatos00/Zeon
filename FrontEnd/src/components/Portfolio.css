@@ -1,0 +1,144 @@
+/* ===== Serviços: título centralizado, texto e as categorias uma embaixo da outra ===== */
+.portfolio-head {
+  /* bastante respiro antes da primeira categoria (Design Gráfico) */
+  margin-bottom: clamp(4rem, 10vh, 6.5rem);
+  text-align: center;
+}
+
+.portfolio h2 {
+  margin-bottom: 1rem;
+}
+
+.portfolio-intro {
+  max-width: 620px;
+  margin: 0 auto;
+  font-size: 1.1rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+}
+
+/* As vitrines podem passar das bordas da tela (anéis e fitas 3D): corta só nas laterais,
+   sem criar rolagem para os lados */
+.portfolio-category {
+  overflow-x: clip;
+}
+
+/* Foto embaixo do texto de Serviços */
+.portfolio-photo {
+  max-width: 920px;
+  margin: clamp(1.5rem, 3.5vh, 2.25rem) auto 0;
+}
+
+.portfolio-photo img,
+.portfolio-photo-placeholder {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  object-fit: cover;
+}
+
+/* Espaço reservado até a foto chegar */
+.portfolio-photo-placeholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  border: 1px dashed var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Espaço entre uma categoria e a próxima */
+.portfolio-category + .portfolio-category {
+  margin-top: clamp(8rem, 20vh, 13rem);
+}
+
+/* Ainda mais respiro entre Design Gráfico e Desenvolvimento Web (a fita passa um pouco do palco) */
+#portfolio-web {
+  margin-top: clamp(10rem, 24vh, 16rem);
+}
+
+/* ===== Surgimento ao rolar =====
+   Sobe e aparece. Só opacity e transform: são animados pela placa de vídeo, sem travar
+   o scroll (desfoque em blocos grandes como o leque pesa muito). --r = ordem de entrada. */
+.portfolio-reveal {
+  opacity: 0;
+  transform: translateY(3rem);
+  transition:
+    opacity 1s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--r, 0) * 0.15s);
+}
+
+.portfolio-reveal.is-revealed,
+.is-revealed > .portfolio-reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* ===== Título de uma categoria com vitrine ===== */
+.portfolio-category-head {
+  margin-bottom: 2.5rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.portfolio-category-head h3 {
+  margin: 0 0 1rem;
+  font-family: var(--font-brand);
+  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.portfolio-category-head .portfolio-soon-text {
+  margin: 0 auto;
+}
+
+/* ===== Categorias que ainda não têm trabalhos ===== */
+.portfolio-soon {
+  padding-top: 3rem;
+  padding-bottom: 3rem;
+  border-top: 1px solid var(--border);
+}
+
+.portfolio-soon h3 {
+  margin: 0 0 1rem;
+  font-family: var(--font-brand);
+  font-size: clamp(1.8rem, 3.4vw, 2.8rem);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.portfolio-soon-text {
+  max-width: 46ch;
+  margin: 0 0 1.5rem;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+}
+
+.portfolio-soon-badge {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border: 1px dashed var(--gold);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

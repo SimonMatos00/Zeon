@@ -1,0 +1,407 @@
+/* ===== Portfólio · Design: cards em leque =====
+   Os cards ficam num arco de círculo cujo centro está fora da tela, à esquerda,
+   e passam por ele em loop. A posição de cada card é calculada em DesignReel.jsx.
+   --h      altura do palco
+   --card-w largura de cada card */
+
+.design-stage {
+  --h: clamp(560px, calc(100vh - 96px), 820px);
+  --card-w: min(calc(var(--h) * 0.5), 40vw);
+
+  position: relative;
+  /* As camadas (z-index) dos cards e dos degradês valem só aqui dentro.
+     Sem isso, elas passavam por cima do cabeçalho fixo e da galeria. */
+  isolation: isolate;
+  height: var(--h);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+
+/* Área dos cards: metade esquerda do palco (é onde a rodinha do mouse gira o leque) */
+.design-reel {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  height: 100%;
+  overflow: clip;
+  touch-action: pan-x;
+}
+
+/* Degradê da cor do fundo nas bordas: os cards somem suavemente em vez de serem cortados.
+   (É só uma pintura fixa por cima — bem mais leve que uma máscara sobre cards em movimento.) */
+.design-reel::before,
+.design-reel::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 300;
+  height: 14%;
+  pointer-events: none;
+}
+
+.design-reel::before {
+  top: 0;
+  background: linear-gradient(var(--bg), transparent);
+}
+
+.design-reel::after {
+  bottom: 0;
+  background: linear-gradient(transparent, var(--bg));
+}
+
+.design-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--card-w);
+  aspect-ratio: 16 / 10;
+  will-change: transform, opacity;
+}
+
+/* O card com o mouse em cima fica por cima dos vizinhos (vence o z-index do JSX) */
+.design-card:hover {
+  z-index: 200 !important;
+}
+
+.design-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: #000;
+  font: inherit;
+  cursor: pointer;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset,
+    0 18px 40px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.3s,
+    opacity 0.35s;
+}
+
+/* Zoom ao passar o mouse */
+.design-card:hover .design-card-inner {
+  transform: scale(1.12);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.38);
+}
+
+.design-card-inner:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.design-card-inner.is-active {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 22px 50px rgba(0, 0, 0, 0.35);
+}
+
+/* Com um trabalho escolhido, os outros ficam mais apagados (menos o que está sob o mouse) */
+.has-selection .design-card:not(:hover) .design-card-inner:not(.is-active) {
+  opacity: 0.45;
+}
+
+/* Etiqueta no pé do card: número e nome */
+.design-card-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  padding: 2.2em 1.1em 0.9em;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
+  color: #fff;
+  font-size: max(9px, calc(var(--card-w) * 0.028));
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.design-card-label span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== Arte do trabalho (imagem real ou provisória) ===== */
+.design-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.design-art--placeholder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background:
+    radial-gradient(circle at 28% 22%, color-mix(in srgb, var(--c1) 55%, #fff), transparent 60%),
+    linear-gradient(135deg, var(--c1), var(--c2));
+}
+
+.design-art--placeholder::before {
+  content: '';
+  position: absolute;
+  width: 66cqmin;
+  height: 66cqmin;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+}
+
+.design-art--placeholder span {
+  font-family: var(--font-brand);
+  font-size: 42cqmin;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== Texto à direita ===== */
+.design-panel {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+  padding: 0 clamp(1.25rem, 5vw, 5rem) 0 clamp(0.5rem, 2vw, 2rem);
+}
+
+.design-pane {
+  position: relative;
+}
+
+.design-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(18, 17, 16, 0.55);
+  color: #fff;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.design-close:hover {
+  background: rgba(18, 17, 16, 0.8);
+  transform: rotate(90deg);
+}
+
+.design-preview {
+  aspect-ratio: 16 / 10;
+  max-height: calc(var(--h) * 0.42);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.design-eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-strong);
+}
+
+.design-title {
+  margin: 0 0 1rem;
+  font-family: var(--font-brand);
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.design-title--intro {
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
+}
+
+.design-text {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--text-muted);
+}
+
+.design-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.design-tags li {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Entrada: cada linha desliza da direita com desfoque, uma depois da outra
+   (a mesma animação das frases da abertura) */
+.design-pane > * {
+  opacity: 0;
+}
+
+.design-stage.is-visible .design-pane > * {
+  animation: design-in 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.design-stage.is-visible .design-pane > :nth-child(1) {
+  animation-delay: 0.1s;
+}
+
+.design-stage.is-visible .design-pane > :nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.design-stage.is-visible .design-pane > :nth-child(3) {
+  animation-delay: 0.45s;
+}
+
+.design-stage.is-visible .design-pane > :nth-child(4) {
+  animation-delay: 0.6s;
+}
+
+.design-stage.is-visible .design-pane > :nth-child(5) {
+  animation-delay: 0.75s;
+}
+
+.design-stage.is-visible .design-pane > :nth-child(6) {
+  animation-delay: 0.9s;
+}
+
+/* Saída: o texto atual some antes do próximo entrar (duração = LEAVE_MS no JSX) */
+.design-pane.is-leaving {
+  animation: design-out 0.38s ease forwards;
+}
+
+@keyframes design-in {
+  from {
+    opacity: 0;
+    transform: translateX(2.5rem);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes design-out {
+  to {
+    opacity: 0;
+    transform: translateX(-1.5rem);
+    filter: blur(6px);
+  }
+}
+
+/* Abre a grade com todos os trabalhos */
+.design-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 2rem;
+  padding: 0 0 0.4rem;
+  border: 0;
+  border-bottom: 1px solid var(--gold);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 0.8s 1s,
+    color 0.2s,
+    gap 0.25s;
+}
+
+.design-stage.is-visible .design-all {
+  opacity: 1;
+}
+
+.design-all:hover {
+  gap: 0.9rem;
+  color: var(--gold-strong);
+}
+
+/* ===== Celular/tablet em pé: leque deitado no alto, texto embaixo ===== */
+@media (max-width: 820px) {
+  .design-stage {
+    --card-w: min(62vw, 380px);
+
+    height: auto;
+    display: block;
+  }
+
+  .design-reel {
+    height: calc(var(--card-w) * 1.25);
+    touch-action: pan-y;
+  }
+
+  /* leque deitado: o degradê fica nas laterais */
+  .design-reel::before,
+  .design-reel::after {
+    top: 0;
+    bottom: 0;
+    width: 10%;
+    height: auto;
+  }
+
+  .design-reel::before {
+    left: 0;
+    right: auto;
+    background: linear-gradient(90deg, var(--bg), transparent);
+  }
+
+  .design-reel::after {
+    left: auto;
+    right: 0;
+    background: linear-gradient(270deg, var(--bg), transparent);
+  }
+
+  .design-panel {
+    max-width: none;
+    padding: 1.5rem 1.25rem 0;
+  }
+
+  .design-preview {
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .design-stage.is-visible .design-pane > *,
+  .design-pane.is-leaving {
+    animation: none;
+    opacity: 1;
+  }
+}

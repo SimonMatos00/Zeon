@@ -1,0 +1,49 @@
+/* Atalho "Editar" que só admins veem */
+.admin-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.25rem 0;
+  padding: 0.3rem 0.75rem;
+  border: 1px dashed var(--gold-strong);
+  border-radius: 999px;
+  color: var(--gold-strong);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  background: color-mix(in srgb, var(--gold-strong) 8%, transparent);
+  transition: background 0.2s;
+  vertical-align: middle;
+}
+
+.admin-edit:hover,
+.admin-edit:focus-visible {
+  background: color-mix(in srgb, var(--gold-strong) 20%, transparent);
+}
+
+/* Sobre o vídeo do hero: no canto de baixo, por cima de tudo */
+.admin-edit--floating {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 3;
+  margin: 0;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+}
+
+.admin-edit--floating + .admin-edit--floating {
+  bottom: 3.6rem;
+}
+
+.admin-edit--floating:hover {
+  background: rgba(0, 0, 0, 0.65);
+}
+
+/* Botão "Painel" no cabeçalho */
+.header-admin-link {
+  text-decoration: none;
+}

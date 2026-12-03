@@ -1,0 +1,237 @@
+/* ===== Portfólio · Desenvolvimento Web: animação direto na página =====
+   As posições (palavras, fita 3D e grade) vêm de WebShowcase.jsx. Medidas de texto em cqw
+   (1% da largura do palco), então tudo escala junto. Nas cores do site. */
+
+.web-showcase {
+  /* corta só nas laterais da tela: a fita e as palavras entram e saem pelas bordas sem criar
+     rolagem para os lados; em cima e embaixo a fita pode passar um pouco do palco */
+  overflow-x: clip;
+}
+
+.web-showcase-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ===== Palco: sem moldura nem fundo, direto na página ===== */
+.webx-window {
+  position: relative;
+  /* deitado no computador; não passa da altura da tela (descontando o cabeçalho fixo) */
+  width: min(100%, 1120px, (100svh - 8rem) * 1.6);
+  aspect-ratio: 16 / 10;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+/* ===== Cena 3D (a perspectiva vem do JS) ===== */
+.webx-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.webx-3d {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* Palavras grandes: a de cima à esquerda, a de baixo à direita */
+.webx-word {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: 5.6cqw;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.webx-word span {
+  display: inline-block;
+  will-change: transform;
+}
+
+.webx-word--top {
+  top: 36%;
+}
+
+.webx-word--bottom {
+  top: 50%;
+  text-align: right;
+}
+
+.webx-sub {
+  position: absolute;
+  /* entre as duas linhas, sem encostar na de cima */
+  top: 46.3%;
+  left: 50%;
+  margin: 0;
+  translate: -50% 0;
+  font-family: var(--font-brand);
+  font-size: max(14px, 2.2cqw);
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Telas da fita (posição vem do JS) */
+.webx-ribbon-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--surface);
+  visibility: hidden;
+  backface-visibility: visible;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.webx-ribbon-card img,
+.webx-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* ===== Grade final ===== */
+.webx-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  visibility: hidden;
+  will-change: transform;
+}
+
+.webx-card:focus-visible {
+  outline: none;
+}
+
+.webx-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.webx-card:hover .webx-card-inner {
+  transform: scale(1.05);
+}
+
+.webx-card:focus-visible .webx-card-inner {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 10px 24px -12px rgba(0, 0, 0, 0.45);
+}
+
+/* Nome do site: aparece ao passar o mouse (ou ao focar pelo teclado) */
+.webx-card-info {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  padding: 1.6rem 0.75rem 0.6rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+  color: #fff;
+  text-align: left;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.webx-card:hover .webx-card-info,
+.webx-card:focus-visible .webx-card-info {
+  opacity: 1;
+}
+
+.webx-card-title {
+  font-family: var(--font-brand);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.webx-card-type {
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* ===== Texto embaixo da animação ===== */
+.webx-caption {
+  margin: 1.75rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Celular: palco mais alto, para a grade de 2 colunas caber */
+@media (max-width: 600px) {
+  .webx-window {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+  }
+
+  .webx-word {
+    left: 5%;
+    right: 5%;
+    font-size: 7.4cqw;
+  }
+
+  .webx-word--top {
+    top: 40%;
+  }
+
+  .webx-sub {
+    top: 46%;
+    font-size: 3.2cqw;
+  }
+
+  /* no toque não há "passar o mouse": o nome fica sempre visível */
+  .webx-card-info {
+    padding: 1rem 0.45rem 0.35rem;
+    opacity: 1;
+  }
+
+  .webx-card-title {
+    font-size: 0.7rem;
+  }
+
+  .webx-card-type {
+    font-size: 0.55rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .webx-card-inner,
+  .webx-card-info {
+    transition: none;
+  }
+}

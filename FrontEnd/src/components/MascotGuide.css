@@ -1,0 +1,168 @@
+/* ===== Mascote que acompanha a rolagem ===== */
+
+/* Camada do tamanho da largura da página, presa ao topo do documento: o mascote e o galho usam
+   coordenadas da página, então rolam junto quando estão parados. overflow-x: clip impede que
+   eles criem rolagem lateral (a base do galho passa um pouco da borda direita). */
+.mascot-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  overflow-x: clip;
+  overflow-y: visible;
+  pointer-events: none;
+  user-select: none;
+  /* acima do conteúdo, abaixo do carrossel da equipe (6), do cabeçalho fixo (10) e do cursor (1000) */
+  z-index: 5;
+}
+
+/* rastro: canvas fixo de tela cheia, atrás da águia (mesma camada, vem antes no DOM) */
+.mascot-trail {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ----- galho ----- */
+.mascot-branch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.mascot-branch-sway {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.mascot-branch-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+.mascot-leaf {
+  position: absolute;
+  will-change: transform;
+}
+
+/* ----- águia ----- */
+.mascot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.mascot-flip,
+.mascot-body {
+  position: absolute;
+  inset: 0;
+}
+
+.mascot-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* folha de quadros em camada própria: trocar de quadro é só um transform (sem redesenhar) */
+.mascot-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.mascot-sheet {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* tema escuro: águia e galho brancos; tema claro: escuros */
+.mascot-sheet--dark {
+  display: none;
+}
+
+[data-theme='light'] .mascot-sheet--white {
+  display: none;
+}
+
+[data-theme='light'] .mascot-sheet--dark {
+  display: block;
+}
+
+/* (sem drop-shadow: o filtro era redesenhado a cada troca de quadro e travava a rolagem) */
+
+/* brilho da formação: a mesma imagem, desfocada e dourada */
+.mascot-glow {
+  opacity: 0;
+  visibility: hidden; /* só existe durante a formação */
+  filter: blur(7px) sepia(1) saturate(3) brightness(1.1);
+}
+
+/* contorno da formação (encaixa exatamente sobre o quadro pousado) */
+.mascot-outline {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  opacity: 0;
+  color: #f2ead8;
+}
+
+[data-theme='light'] .mascot-outline {
+  color: #1b1b1b;
+}
+
+.mascot-outline-path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* O carrossel da equipe fica por cima do mascote e do rastro: eles passam POR TRÁS do bloco.
+   (o .orbit já isola as próprias camadas internas, então nada muda dentro dele) */
+html.has-mascot .about-us-orbit {
+  position: relative;
+  z-index: 6;
+  /* camada própria fixa: sem isso, o navegador reorganiza as camadas do carrossel toda vez
+     que o mascote (em movimento) encosta nele, e a rolagem engasga */
+  will-change: transform;
+}
+
+/* mouse em cima da águia: dá para clicar (ela explode e volta) */
+html.mascot-hover,
+html.mascot-hover * {
+  cursor: pointer !important;
+}
+
+/* sombra nos pés: elipse desfocada desenhada uma vez (só transform/opacity mudam) */
+.mascot-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0));
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+[data-theme='light'] .mascot-shadow {
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.14) 55%, rgba(0, 0, 0, 0));
+}
