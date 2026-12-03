@@ -4,6 +4,6 @@ dist
 .env.*
 !.env.example
 target/
-data/
+/data/
 uploads/
 *.class
